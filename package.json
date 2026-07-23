@@ -6,12 +6,23 @@
   "bin": "src/index.js",
   "scripts": {
     "start": "node src/index.js",
-    "test": "node --test \"tests/**/*.test.js\""
+    "test": "node --test",
+    "test:coverage": "c8 --all --include=\"src/cart/**/*.js\" --check-coverage --lines=80 node --test",
+    "build": "pkg . --targets node20-linux-x64 --output dist/hdt-1-sdlc-ai"
   },
   "license": "MIT",
-  "devDependencies": {},
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
+  },
+  "devDependencies": {
+    "@yao-pkg/pkg": "5.16.1",
+    "c8": "12.0.0"
+  },
   "pkg": {
     "assets": [],
-    "targets": ["node20-linux-x64"]
+    "targets": [
+      "node20-linux-x64"
+    ]
   }
 }
