@@ -1,34 +1,40 @@
-const itemsByCart = new WeakMap();
+const contentsByCart = new WeakMap();
 
-function buildCart(items) {
+function createCartWithContents(contents) {
   const cart = Object.freeze({});
-  itemsByCart.set(cart, items);
+  contentsByCart.set(cart, contents);
   return cart;
 }
 
-function getStoredItems(cart) {
-  const items = itemsByCart.get(cart);
+function getCartContents(cart) {
+  const contents = contentsByCart.get(cart);
 
-  if (!items) {
+  if (!contents) {
     throw new TypeError('El carrito no es válido');
   }
 
-  return items;
+  return contents;
 }
 
-function validateProductId(productId) {
-  if (typeof productId !== 'string' || productId.trim().length === 0) {
+function assertValidProductId(productId) {
+  const isValidProductId =
+    typeof productId === 'string' && productId.trim().length > 0;
+
+  if (!isValidProductId) {
     throw new TypeError('El ID del producto debe ser un texto no vacío');
   }
 }
 
-function validateQuantityDelta(quantityDelta) {
-  if (!Number.isSafeInteger(quantityDelta) || quantityDelta === 0) {
+function assertValidQuantityDelta(quantityDelta) {
+  const isValidQuantityDelta =
+    Number.isSafeInteger(quantityDelta) && quantityDelta !== 0;
+
+  if (!isValidQuantityDelta) {
     throw new RangeError('La cantidad debe ser un entero distinto de cero');
   }
 }
 
-function validateQuantityChange(currentQuantity, quantityDelta) {
+function calculateUpdatedQuantity(currentQuantity, quantityDelta) {
   if (currentQuantity === undefined && quantityDelta < 0) {
     throw new RangeError('No se puede disminuir un producto inexistente');
   }
@@ -52,7 +58,7 @@ function validateQuantityChange(currentQuantity, quantityDelta) {
  * @returns {object} Un nuevo carrito.
  */
 function createCart() {
-  return buildCart(new Map());
+  return createCartWithContents(new Map());
 }
 
 /**
@@ -64,23 +70,23 @@ function createCart() {
  * @returns {object} Un nuevo carrito con la variación aplicada.
  */
 function updateItemQuantity(cart, productId, quantityDelta) {
-  const currentItems = getStoredItems(cart);
-  validateProductId(productId);
-  validateQuantityDelta(quantityDelta);
+  const currentContents = getCartContents(cart);
+  assertValidProductId(productId);
+  assertValidQuantityDelta(quantityDelta);
 
-  const updatedItems = new Map(currentItems);
-  const updatedQuantity = validateQuantityChange(
-    updatedItems.get(productId),
+  const updatedQuantity = calculateUpdatedQuantity(
+    currentContents.get(productId),
     quantityDelta,
   );
+  const updatedContents = new Map(currentContents);
 
   if (updatedQuantity === 0) {
-    updatedItems.delete(productId);
+    updatedContents.delete(productId);
   } else {
-    updatedItems.set(productId, updatedQuantity);
+    updatedContents.set(productId, updatedQuantity);
   }
 
-  return buildCart(updatedItems);
+  return createCartWithContents(updatedContents);
 }
 
 /**
@@ -90,12 +96,12 @@ function updateItemQuantity(cart, productId, quantityDelta) {
  * @returns {ReadonlyArray<{productId: string, quantity: number}>} Productos.
  */
 function getCartItems(cart) {
-  const items = Array.from(
-    getStoredItems(cart),
+  const itemSnapshots = Array.from(
+    getCartContents(cart),
     ([productId, quantity]) => Object.freeze({ productId, quantity }),
   );
 
-  return Object.freeze(items);
+  return Object.freeze(itemSnapshots);
 }
 
 module.exports = {
