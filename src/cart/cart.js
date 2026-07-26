@@ -1,4 +1,50 @@
-const NOT_IMPLEMENTED_MESSAGE = 'La lógica del carrito aún no está implementada';
+const itemsByCart = new WeakMap();
+
+function buildCart(items) {
+  const cart = Object.freeze({});
+  itemsByCart.set(cart, items);
+  return cart;
+}
+
+function getStoredItems(cart) {
+  const items = itemsByCart.get(cart);
+
+  if (!items) {
+    throw new TypeError('El carrito no es válido');
+  }
+
+  return items;
+}
+
+function validateProductId(productId) {
+  if (typeof productId !== 'string' || productId.trim().length === 0) {
+    throw new TypeError('El ID del producto debe ser un texto no vacío');
+  }
+}
+
+function validateQuantityDelta(quantityDelta) {
+  if (!Number.isSafeInteger(quantityDelta) || quantityDelta === 0) {
+    throw new RangeError('La cantidad debe ser un entero distinto de cero');
+  }
+}
+
+function validateQuantityChange(currentQuantity, quantityDelta) {
+  if (currentQuantity === undefined && quantityDelta < 0) {
+    throw new RangeError('No se puede disminuir un producto inexistente');
+  }
+
+  const updatedQuantity = (currentQuantity ?? 0) + quantityDelta;
+
+  if (!Number.isSafeInteger(updatedQuantity)) {
+    throw new RangeError('La cantidad final debe ser un entero seguro');
+  }
+
+  if (updatedQuantity < 0) {
+    throw new RangeError('La cantidad final no puede ser negativa');
+  }
+
+  return updatedQuantity;
+}
 
 /**
  * Crea un carrito vacío.
@@ -6,7 +52,7 @@ const NOT_IMPLEMENTED_MESSAGE = 'La lógica del carrito aún no está implementa
  * @returns {object} Un nuevo carrito.
  */
 function createCart() {
-  throw new Error(NOT_IMPLEMENTED_MESSAGE);
+  return buildCart(new Map());
 }
 
 /**
@@ -18,7 +64,23 @@ function createCart() {
  * @returns {object} Un nuevo carrito con la variación aplicada.
  */
 function updateItemQuantity(cart, productId, quantityDelta) {
-  throw new Error(NOT_IMPLEMENTED_MESSAGE);
+  const currentItems = getStoredItems(cart);
+  validateProductId(productId);
+  validateQuantityDelta(quantityDelta);
+
+  const updatedItems = new Map(currentItems);
+  const updatedQuantity = validateQuantityChange(
+    updatedItems.get(productId),
+    quantityDelta,
+  );
+
+  if (updatedQuantity === 0) {
+    updatedItems.delete(productId);
+  } else {
+    updatedItems.set(productId, updatedQuantity);
+  }
+
+  return buildCart(updatedItems);
 }
 
 /**
@@ -28,7 +90,12 @@ function updateItemQuantity(cart, productId, quantityDelta) {
  * @returns {ReadonlyArray<{productId: string, quantity: number}>} Productos.
  */
 function getCartItems(cart) {
-  throw new Error(NOT_IMPLEMENTED_MESSAGE);
+  const items = Array.from(
+    getStoredItems(cart),
+    ([productId, quantity]) => Object.freeze({ productId, quantity }),
+  );
+
+  return Object.freeze(items);
 }
 
 module.exports = {
