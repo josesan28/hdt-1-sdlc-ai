@@ -4,27 +4,47 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: cd-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build-and-publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+
     steps:
-      - name: Checkout código
-        uses: actions/checkout@v4
+      - name: Descargar código
+        uses: actions/checkout@v7
 
       - name: Configurar Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
 
       - name: Instalar dependencias
         run: npm ci
 
+      - name: Ejecutar pruebas
+        run: npm test
+
+      - name: Verificar cobertura mínima
+        run: npm run test:coverage
+
       - name: Construir binario
-        run: npx @yao-pkg/pkg . --targets node20-linux-x64 --output dist/hdt-1-sdlc-ai
+        run: npm run build
+
+      - name: Verificar binario
+        run: test -x dist/hdt-1-sdlc-ai
 
       - name: Publicar binario en GitHub Artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: hdt-1-sdlc-ai-binary
+          name: hdt-1-sdlc-ai-linux-x64-${{ github.sha }}
           path: dist/hdt-1-sdlc-ai
+          if-no-files-found: error
+          retention-days: 30

@@ -6,21 +6,33 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+
     steps:
-      - name: Checkout código
-        uses: actions/checkout@v4
+      - name: Descargar código
+        uses: actions/checkout@v7
 
       - name: Configurar Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
 
       - name: Instalar dependencias
         run: npm ci
 
-      - name: Correr tests
+      - name: Ejecutar pruebas
         run: npm test
+
+      - name: Verificar cobertura mínima
+        run: npm run test:coverage

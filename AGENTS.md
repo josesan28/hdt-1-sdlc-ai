@@ -2,39 +2,67 @@
 
 ## Descripción general del proyecto
 
-TUI (Text User Interface) en Node.js para el manejo de un carrito de compras anónimo para Shop 502. El usuario ingresa su nombre y luego comandos `<id_producto> <cantidad>` para agregar/quitar productos, `bye` termina la sesión. La lógica del carrito vive en `src/cart`, sin dependencias de la interfaz, y la interacción por consola en `src/tui`.
+TUI (Text User Interface) en Node.js para el manejo de un carrito de compras
+anónimo para Shop 502. El usuario ingresa su nombre y luego comandos
+`<id_producto> <cantidad>` para agregar o quitar productos. El comando `bye`
+termina la sesión.
 
-## Comandos para testear y buildear
+La lógica del carrito vive en `src/cart`, sin dependencias de la interfaz, y la
+interacción por consola vive en `src/tui`.
+
+## Requisitos
+
+- Node.js 22 o superior para desarrollo, pruebas y empaquetado.
+- npm 10 o superior.
+- El binario de distribución tiene como objetivo Node.js 20 para Linux x64.
+
+## Comandos
 
 ```bash
-# instalar dependencias
-npm install
- # levantar la TUI        
-npm start  
-# correr todos los tests, tanto unit como integration     
-npm test         
-# build local del binario   
-npx @yao-pkg/pkg . --targets node20-linux-x64 --output dist/hdt-1-sdlc-ai  
+# Instalar exactamente las dependencias del lockfile
+npm ci
+
+# Levantar la TUI
+npm start
+
+# Ejecutar todas las pruebas
+npm test
+
+# Ejecutar pruebas y exigir 80% de cobertura de src/cart
+npm run test:coverage
+
+# Construir el binario local
+npm run build
 ```
 
-## Guías de estilo de código
+## Guías de estilo
 
 - JavaScript moderno (ES2022+), `const`/`let`, nunca `var`.
-- camelCase para variables y funciones, PascalCase para clases.
-- Un módulo = una responsabilidad: `src/cart` no importa nada de `src/tui`.
-- Funciones puras y testeables en `src/cart`; efectos secundarios (I/O de consola) aislados en `src/tui`.
-- Comentarios solo cuando el "por qué" no es obvio; el código debe explicarse solo.
+- camelCase para variables y funciones; PascalCase para clases.
+- Un módulo tiene una responsabilidad: `src/cart` no importa nada de `src/tui`.
+- Las funciones de `src/cart` deben ser puras y testeables.
+- Los efectos secundarios de consola se aíslan en `src/tui`.
+- Los archivos de texto se guardan en UTF-8. Revisar especialmente las tildes.
+- Agregar comentarios solo cuando el porqué no sea evidente.
 
-## Instrucciones para testear
+## Pruebas
 
-- Framework: `node --test` (nativo, sin dependencias externas).
-- Ubicación: `tests/cart` (unit tests de la lógica) y `tests/tui` (integration tests del flujo completo de conversación).
-- Meta de cobertura: 80% de `src/cart`. Como mínimo indispensable: altas, bajas y actualizaciones de productos, incluyendo el caso de restar un producto inexistente y el caso de cantidad que vacía el producto.
-- Todo PR debe pasar `npm test` en CI antes de poder mergearse.
+- Framework de pruebas: `node --test`, sin framework externo.
+- Medición de cobertura: `c8` con la opción `--all`, para incluir también
+  archivos de `src/cart` que ninguna prueba haya importado.
+- Pruebas unitarias de la lógica: `tests/cart`.
+- Pruebas de integración de la conversación: `tests/tui`.
+- Los archivos de prueba terminan en `.test.js`.
+- La cobertura mínima exigida es 80% de `src/cart`.
+- Casos indispensables: altas, bajas, actualizaciones, producto inexistente y
+  cantidad que elimina el producto.
+- Todo pull request debe pasar CI antes de poder fusionarse.
 
-## Estándares de seguridad
+## Seguridad y colaboración
 
-- Nunca commitear credenciales, tokens o archivos `.env`.
-- No agregar dependencias de npm sin revisar su popularidad/mantenimiento, preferir la librería estándar de Node cuando sea posible.
-- Validar siempre la entrada del usuario de id de producto y cantidad antes de procesarla, para evitar crashes por input malformado.
-- No modificar `main` directamente: todo cambio pasa por PR revisado por otro desarrollador.
+- Nunca subir credenciales, tokens o archivos `.env`.
+- Validar el ID de producto y la cantidad antes de procesar una operación.
+- No agregar dependencias sin revisar mantenimiento y vulnerabilidades.
+- No modificar `main` directamente.
+- Todo cambio se realiza en una rama y se integra mediante pull request.
+- Cada pull request requiere revisión de alguien distinto de su autor.

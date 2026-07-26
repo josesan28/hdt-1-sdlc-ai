@@ -33,6 +33,8 @@ Thumbs.db
 dist/
 build/
 out/
+coverage/
+.nyc_output/
 
 # Archivos temporales
 *.tmp
