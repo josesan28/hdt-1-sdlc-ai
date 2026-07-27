@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node src/index.js",
     "test": "node --test",
-    "test:coverage": "c8 --all --include=\"src/cart/**/*.js\" --check-coverage --lines=80 node --test",
+    "test:coverage": "c8 --all --include=\"src/**/*.js\" --check-coverage --lines=80 node --test",
     "build": "pkg . --targets node20-linux-x64 --output dist/hdt-1-sdlc-ai"
   },
   "license": "MIT",

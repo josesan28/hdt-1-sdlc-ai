@@ -32,13 +32,14 @@ ingresa `12345`, la salida debe mostrar `12345`.
 # Todas las pruebas
 npm test
 
-# Pruebas con un mínimo obligatorio de 80% en src/cart
+# Pruebas con un mínimo obligatorio de 80% en src
 npm run test:coverage
 ```
 
 Las pruebas unitarias de la lógica se guardan en `tests/cart` y las pruebas de
 integración de la TUI en `tests/tui`. La cobertura se mide con `c8 --all` para
-que también cuenten como no cubiertos los archivos que ninguna prueba importe.
+que también cuenten como no cubiertos los archivos de `src` que ninguna prueba
+importe.
 
 ## Construcción
 
@@ -82,3 +83,8 @@ exitoso del job `test` del workflow `CI`.
 - **CI:** se ejecuta en pull requests hacia `main` y en pushes a `main`.
 - **CD:** se ejecuta únicamente después de cambios en `main`, vuelve a validar
   pruebas y cobertura, construye el binario y lo publica como GitHub Artifact.
+
+## Licencia
+
+Este proyecto es open source y se distribuye bajo la licencia MIT. Consulte
+[LICENSE](LICENSE).
