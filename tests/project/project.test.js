@@ -14,6 +14,10 @@ test('el proyecto expone un punto de entrada ejecutable', () => {
 test('el proyecto incluye scripts reproducibles para CI y CD', () => {
   assert.equal(packageJson.scripts.test, 'node --test');
   assert.match(packageJson.scripts['test:coverage'], /c8 --all/);
+  assert.match(
+    packageJson.scripts['test:coverage'],
+    /--include="src\/\*\*\/\*\.js"/,
+  );
   assert.match(packageJson.scripts['test:coverage'], /--lines=80/);
   assert.equal(
     packageJson.scripts.build,

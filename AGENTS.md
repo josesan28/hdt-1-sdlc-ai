@@ -28,7 +28,7 @@ npm start
 # Ejecutar todas las pruebas
 npm test
 
-# Ejecutar pruebas y exigir 80% de cobertura de src/cart
+# Ejecutar pruebas y exigir 80% de cobertura de src
 npm run test:coverage
 
 # Construir el binario local
@@ -49,11 +49,11 @@ npm run build
 
 - Framework de pruebas: `node --test`, sin framework externo.
 - Medición de cobertura: `c8` con la opción `--all`, para incluir también
-  archivos de `src/cart` que ninguna prueba haya importado.
+  archivos de `src` que ninguna prueba haya importado.
 - Pruebas unitarias de la lógica: `tests/cart`.
 - Pruebas de integración de la conversación: `tests/tui`.
 - Los archivos de prueba terminan en `.test.js`.
-- La cobertura mínima exigida es 80% de `src/cart`.
+- La cobertura mínima exigida es 80% de todo `src`.
 - Casos indispensables: altas, bajas, actualizaciones, producto inexistente y
   cantidad que elimina el producto.
 - Todo pull request debe pasar CI antes de poder fusionarse.
